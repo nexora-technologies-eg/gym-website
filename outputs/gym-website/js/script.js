@@ -1,0 +1,14 @@
+const header=document.querySelector('.site-header');
+const menuButton=document.querySelector('.menu-toggle');
+const navLinks=document.querySelector('.nav-links');
+const backTop=document.querySelector('.back-top');
+const onScroll=()=>{header?.classList.toggle('scrolled',scrollY>30);backTop?.classList.toggle('show',scrollY>500)};
+addEventListener('scroll',onScroll);onScroll();
+backTop?.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+menuButton?.addEventListener('click',()=>{const open=navLinks.classList.toggle('open');document.body.classList.toggle('menu-open',open);menuButton.setAttribute('aria-expanded',open)});
+navLinks?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navLinks.classList.remove('open');document.body.classList.remove('menu-open')}));
+document.querySelectorAll('.reveal').forEach(el=>new IntersectionObserver(([entry])=>{if(entry.isIntersecting){el.classList.add('visible')}},{threshold:.12}).observe(el));
+document.querySelectorAll('[data-count]').forEach(el=>new IntersectionObserver(([entry],obs)=>{if(!entry.isIntersecting)return;const target=+el.dataset.count;let current=0;const timer=setInterval(()=>{current+=Math.ceil(target/55);if(current>=target){current=target;clearInterval(timer)}el.textContent=current+el.dataset.suffix},25);obs.unobserve(el)},{threshold:.5}).observe(el));
+document.querySelectorAll('.faq-question').forEach(btn=>btn.addEventListener('click',()=>{const item=btn.parentElement;document.querySelectorAll('.faq-item').forEach(x=>x!==item&&x.classList.remove('open'));item.classList.toggle('open');btn.querySelector('span').textContent=item.classList.contains('open')?'−':'+'}));
+const quotes=[...document.querySelectorAll('.quote')];let quoteIndex=0;const showQuote=i=>{quotes.forEach((q,n)=>q.classList.toggle('active',n===i));quoteIndex=i};document.querySelector('[data-prev]')?.addEventListener('click',()=>showQuote((quoteIndex-1+quotes.length)%quotes.length));document.querySelector('[data-next]')?.addEventListener('click',()=>showQuote((quoteIndex+1)%quotes.length));
+document.querySelector('.contact-form')?.addEventListener('submit',e=>{e.preventDefault();const form=e.currentTarget;const message=form.querySelector('.form-message');if(!form.checkValidity()){message.textContent='Please complete all required fields with a valid email address.';message.style.color='#ff7a7a';form.reportValidity();return}message.textContent='Thanks — your message has been received. We’ll be in touch shortly.';message.style.color='var(--accent)';form.reset()});
